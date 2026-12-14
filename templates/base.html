@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarvelVerse - {% block title %}Stream & Chat{% endblock %}</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a0c1a, #010101);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            border-bottom: 3px solid #e23636;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-family: 'Bangers', cursive;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #e23636, #f5a623);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-decoration: none;
+        }
+
+        .logo i {
+            background: none;
+            color: #e23636;
+            font-size: 2rem;
+            margin-right: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-avatar {
+            font-size: 1.5rem;
+            background: rgba(226, 54, 54, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            border-left: 2px solid #e23636;
+        }
+
+        .user-info span {
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-danger {
+            background: #e23636;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: scale(1.02);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e23636;
+            color: #e23636;
+        }
+        .btn-outline:hover {
+            background: #e23636;
+            color: white;
+        }
+        .btn-primary {
+            background: #e23636;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #b22222;
+        }
+        .btn-secondary {
+            background: #2c3e66;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #1e2a47;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .flash-messages {
+            margin-bottom: 1rem;
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success { background: #0f4c2dcc; border-left: 5px solid #2ecc71; }
+        .alert-danger { background: #7a1f1fcc; border-left: 5px solid #e23636; }
+        .alert-info { background: #1e3a5fcc; border-left: 5px solid #3498db; }
+
+        .auth-form {
+            max-width: 450px;
+            margin: 4rem auto;
+            background: rgba(0,0,0,0.75);
+            padding: 2rem;
+            border-radius: 32px;
+            backdrop-filter: blur(10px);
+            border: 1px solid #e23636;
+        }
+
+        .auth-form input, .auth-form select {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.7rem 0;
+            border-radius: 30px;
+            border: none;
+            background: #1e1e2e;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border: 2px solid #e23636;
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+            font-size: 2rem;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-3 {
+            margin-top: 1rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1rem;
+        }
+
+        .hero-stats {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .container {
+                padding: 0 1rem;
+            }
+            .flash-messages {
+                top: 120px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #e23636;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    {% block styles %}{% endblock %}
+</head>
+<body>
+
+<div class="navbar">
+    <a href="{{ url_for('movies') if session.username else url_for('login') }}" class="logo">
+        <i class="fas fa-mask"></i> MARVELVERSE
+    </a>
+    {% if session.username %}
+    <div class="user-info">
+        <div class="hero-stats">
+            <span class="user-avatar">{{ session.get('avatar', '🦸') }}</span>
+            <span>{{ session.username }}</span>
+        </div>
+        <a href="{{ url_for('rooms_list') }}" class="btn btn-outline">
+            <i class="fas fa-door-open"></i> Rooms
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="flash-messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+<script>
+    // Auto-hide flash messages after 5 seconds
+    setTimeout(() => {
+        const messages = document.querySelectorAll('.alert');
+        messages.forEach(msg => {
+            msg.style.opacity = '0';
+            msg.style.transition = 'opacity 0.5s';
+            setTimeout(() => msg.remove(), 500);
+        });
+    }, 5000);
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Marvel Vault{% endblock %}
+
+{% block styles %}
+<style>
+    .movies-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .movie-card {
+        background: rgba(20, 20, 40, 0.7);
+        backdrop-filter: blur(6px);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(226, 54, 54, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 25px rgba(226,54,54,0.3);
+        border-color: #e23636;
+    }
+
+    .movie-preview {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: #e23636;
+        border-bottom: 2px solid #e23636;
+        position: relative;
+    }
+
+    .movie-preview i {
+        filter: drop-shadow(0 0 10px rgba(226,54,54,0.5));
+    }
+
+    .movie-info {
+        padding: 1rem;
+    }
+
+    .movie-name {
+        font-weight: bold;
+        font-size: 0.95rem;
+        word-break: break-all;
+        margin-bottom: 0.5rem;
+    }
+
+    .movie-meta {
+        font-size: 0.75rem;
+        opacity: 0.7;
+        margin-bottom: 1rem;
+    }
+
+    .movie-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .movie-actions form {
+        flex: 1;
+    }
+
+    .movie-actions button {
+        width: 100%;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .upload-area {
+        background: linear-gradient(135deg, rgba(226,54,54,0.1), rgba(0,0,0,0.5));
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 2px dashed #e23636;
+        text-align: center;
+    }
+
+    .join-room-area {
+        background: rgba(44, 62, 102, 0.3);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #2c3e66;
+    }
+
+    .join-room-form {
+        display: flex;
+        gap: 1rem;
+        max-width: 400px;
+    }
+
+    .join-room-form input {
+        flex: 1;
+        padding: 0.7rem;
+        border-radius: 40px;
+        border: none;
+        background: #1e1e2e;
+        color: white;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+        .join-room-form {
+            flex-direction: column;
+        }
+        .movie-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1><i class="fas fa-film"></i> MARVEL VAULT</h1>
+
+<div class="join-room-area">
+    <h3><i class="fas fa-door-open"></i> Join Existing Room</h3>
+    <form method="POST" action="{{ url_for('join_room_route') }}" class="join-room-form">
+        <input type="text" name="room_code" placeholder="Enter 6-digit Room Code" maxlength="6" required>
+        <button type="submit" class="btn btn-success"><i class="fas fa-sign-in-alt"></i> Join Room</button>
+    </form>
+</div>
+
+<div class="upload-area">
+    <h3><i class="fas fa-upload"></i> Upload New Heroic Clip</h3>
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('movies') }}">
+        <input type="file" name="movie" accept=".mp4,.mkv,.avi,.mov,.webm" required style="margin: 1rem 0; color:white">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-cloud-upload-alt"></i> Upload to Vault</button>
+    </form>
+    <small style="opacity:0.7">Supported: MP4, MKV, AVI, MOV, WEBM (Max 500MB)</small>
+</div>
+
+<div class="movies-grid">
+    {% for movie in movies %}
+    <div class="movie-card">
+        <div class="movie-preview">
+            <i class="fas fa-play-circle"></i>
+        </div>
+        <div class="movie-info">
+            <div class="movie-name">{{ movie.filename }}</div>
+            <div class="movie-meta">
+                {{ movie.size_mb }} MB • {{ movie.modified }}
+            </div>
+            <div class="movie-actions">
+                <form method="POST" action="{{ url_for('create_room') }}">
+                    <input type="hidden" name="movie" value="{{ movie.filename }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-door-open"></i> Create Room
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('delete_movie', filename=movie.filename) }}"
+                      onsubmit="return confirm('Delete this movie from the Vault?');">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="grid-column:1/-1; text-align:center; padding:3rem;">
+        <i class="fas fa-frown" style="font-size: 3rem; opacity: 0.5;"></i>
+        <p style="margin-top: 1rem;">No movies yet — upload a Marvel moment to start!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

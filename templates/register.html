@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Register - MarvelVerse{% endblock %}
+
+{% block content %}
+<div class="auth-form">
+    <h2><i class="fas fa-shield-alt"></i> JOIN THE AVENGERS</h2>
+    <form method="POST">
+        <input type="text" name="username" placeholder="Choose Your Hero Name" required>
+        <input type="password" name="password" placeholder="Password (min 4 characters)" required>
+        <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+        <button type="submit" class="btn btn-primary" style="width:100%">
+            <i class="fas fa-user-plus"></i> Create Account
+        </button>
+    </form>
+    <p class="text-center mt-3">
+        Already have an ID? <a href="{{ url_for('login') }}" style="color:#e23636">Login here</a>
+    </p>
+</div>
+{% endblock %}

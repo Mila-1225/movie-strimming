@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}Watch Party: {{ movie }}{% endblock %}
+
+{% block styles %}
+<style>
+    .room-container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 1.5rem;
+        height: calc(100vh - 150px);
+    }
+
+    .video-section {
+        background: #000000aa;
+        border-radius: 20px;
+        padding: 1rem;
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    video {
+        width: 100%;
+        flex: 1;
+        border-radius: 16px;
+        background: black;
+        box-shadow: 0 8px 20px black;
+    }
+
+    .video-controls {
+        margin-top: 1rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .chat-section {
+        background: #0a0c1ccc;
+        border-radius: 20px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.5rem;
+        background: rgba(0,0,0,0.4);
+        border-radius: 16px;
+        margin-bottom: 1rem;
+    }
+
+    .message {
+        margin: 0.5rem 0;
+        padding: 0.5rem 0.8rem;
+        border-radius: 12px;
+        background: #1e1e2e;
+        max-width: 90%;
+        animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message .user {
+        font-weight: bold;
+        color: #e23636;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .message.system {
+        background: #2c3e66;
+        font-style: italic;
+        color: #ddd;
+    }
+
+    .message-time {
+        font-size: 0.7rem;
+        opacity: 0.6;
+        margin-left: 8px;
+    }
+
+    .chat-input {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 0.7rem;
+        border-radius: 40px;
+        border: none;
+        outline: none;
+        background: #2a2a3a;
+        color: white;
+    }
+
+    .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .room-info {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .user-list {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(226,54,54,0.3);
+    }
+
+    .user-list h4 {
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .user-badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        background: rgba(226,54,54,0.2);
+        border-radius: 20px;
+        margin: 0.2rem;
+        font-size: 0.8rem;
+    }
+
+    .typing-indicator {
+        font-size: 0.7rem;
+        opacity: 0.7;
+        padding: 0.2rem;
+        font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+        .room-container {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+        .chat-section {
+            height: 400px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-container">
+    <div class="video-section">
+        <video id="moviePlayer" controls>
+            <source src="{{ url_for('static', filename='uploads/' + movie) }}" type="video/mp4">
+            Your browser doesn't support video tag.
+        </video>
+        <div class="video-controls">
+            <button id="syncPlayBtn" class="btn btn-primary"><i class="fas fa-play"></i> Sync Play</button>
+            <button id="syncPauseBtn" class="btn btn-secondary"><i class="fas fa-pause"></i> Sync Pause</button>
+        </div>
+    </div>
+
+    <div class="chat-section">
+        <div class="room-header">
+            <div>
+                <i class="fas fa-hashtag"></i> Room: <strong>{{ room_code }}</strong>
+            </div>
+            <div class="room-info">
+                <span><i class="fas fa-film"></i> {{ movie }}</span>
+                <span><i class="fas fa-user"></i> Created by {{ created_by }}</span>
+            </div>
+            <a href="{{ url_for('movies') }}" class="btn btn-outline btn-sm">
+                <i class="fas fa-arrow-left"></i> Exit
+            </a>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message system">
+                <i class="fas fa-comment-dots"></i> Welcome to the MarvelVerse watch party!
+            </div>
+        </div>
+
+        <div id="typingIndicator" class="typing-indicator"></div>
+
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off">
+            <button id="sendBtn" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+        </div>
+
+        <div class="user-list" id="userList">
+            <h4><i class="fas fa-users"></i> In Room</h4>
+            <div id="usersContainer">
+                <span class="user-badge">{{ username }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    const roomCode = "{{ room_code }}";
+    const username = "{{ username }}";
+    const avatar = "{{ session.get('avatar', '🦸') }}";
+
+    let socket = io();
+    let video = document.getElementById('moviePlayer');
+    let isSyncing = false;
+    let typingTimeout = null;
+
+    // Join room
+    socket.emit('join', { room: roomCode, username: username, avatar: avatar });
+
+    // Video sync controls
+    video.addEventListener('play', () => {
+        if (!isSyncing) {
+            socket.emit('video_control', { room: roomCode, action: 'play' });
+        }
+        isSyncing = false;
+    });
+
+    video.addEventListener('pause', () => {
+        if (!isSyncing) {
+            socket.emit('video_control', { room: roomCode, action: 'pause' });
+        }
+        isSyncing = false;
+    });
+
+    video.addEventListener('seeked', () => {
+        if (!isSyncing) {
+            socket.emit('video_control', {
+                room: roomCode,
+                action: 'seek',
+                current_time: video.currentTime
+            });
+        }
+        isSyncing = false;
+    });
+
+    // Manual sync buttons
+    document.getElementById('syncPlayBtn').addEventListener('click', () => {
+        video.play();
+    });
+
+    document.getElementById('syncPauseBtn').addEventListener('click', () => {
+        video.pause();
+    });
+
+    // Receive video controls
+    socket.on('video_control', (data) => {
+        isSyncing = true;
+        if (data.action === 'play') {
+            video.play();
+        } else if (data.action === 'pause') {
+            video.pause();
+        } else if (data.action === 'seek') {
+            video.currentTime = data.current_time;
+        }
+    });
+
+    // Sync video state on join
+    socket.on('sync_video', (data) => {
+        isSyncing = true;
+        video.currentTime = data.current_time;
+        if (data.is_playing) {
+            video.play();
+        } else {
+            video.pause();
+        }
+    });
+
+    // Chat messages
+    socket.on('message', (data) => {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message');
+        if (data.user === 'System') {
+            msgDiv.classList.add('system');
+            msgDiv.innerHTML = `<i class="fas fa-robot"></i> ${data.msg} <span class="message-time">${data.timestamp || ''}</span>`;
+        } else {
+            msgDiv.innerHTML = `
+                <div class="user">
+                    <span>${data.avatar || '🦸'}</span>
+                    <span>${escapeHtml(data.user)}</span>
+                    <span class="message-time">${data.timestamp || ''}</span>
+                </div>
+                <div>${escapeHtml(data.msg)}</div>
+            `;
+        }
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    // Typing indicator
+    let isTyping = false;
+    const messageInput = document.getElementById('messageInput');
+
+    messageInput.addEventListener('input', () => {
+        if (!isTyping) {
+            isTyping = true;
+            socket.emit('typing', { room: roomCode, username: username, avatar: avatar, is_typing: true });
+        }
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            isTyping = false;
+            socket.emit('typing', { room: roomCode, username: username, avatar: avatar, is_typing: false });
+        }, 1000);
+    });
+
+    socket.on('typing', (data) => {
+        const indicator = document.getElementById('typingIndicator');
+        if (data.is_typing) {
+            indicator.innerHTML = `${data.avatar} ${data.username} is typing...`;
+        } else {
+            indicator.innerHTML = '';
+        }
+    });
+
+    // User list update
+    socket.on('user_list', (data) => {
+        const container = document.getElementById('usersContainer');
+        container.innerHTML = data.users.map(user =>
+            `<span class="user-badge">${user === username ? '👑 ' + user : user}</span>`
+        ).join('');
+    });
+
+    // Send message
+    function sendMessage() {
+        let msg = messageInput.value.trim();
+        if (msg === "") return;
+        socket.emit('send_message', { room: roomCode, username: username, avatar: avatar, msg: msg });
+        messageInput.value = '';
+        messageInput.focus();
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    messageInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Leave room on page unload
+    window.addEventListener('beforeunload', () => {
+        socket.emit('leave', { room: roomCode, username: username });
+    });
+</script>
+{% endblock %}

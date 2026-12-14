@@ -1,0 +1,22 @@
+{
+    "users": [
+        {
+            "username": "ironman",
+            "password": "scrypt:32768:8:1$MVb7UbpW4k35vMtp$43d3cf26c4f59cc271501ac78ec470b8ed3080fe9949cf5e6ff7a5ce3dd619e74270d2557a372036f75a4a9cfcdeec8c9a0963ae121e16e99707fa83926d9791",
+            "created_at": "2026-04-01T11:05:18.892843",
+            "avatar": "\ud83e\udd16"
+        },
+        {
+            "username": "spiderman",
+            "password": "scrypt:32768:8:1$z3sKM3MHfRVmMN9j$5dae19466d196ef7848a7d13959cfbb00f1f4afaf41ac1c64652f5d637b8859e228a39f1d96d5a3be10df619b0d2dadfca0b3961b56cdc137dbfa82e37f0ac39",
+            "created_at": "2026-04-01T11:06:18.715612",
+            "avatar": "\ud83e\uddb9\u200d\u2640\ufe0f"
+        },
+        {
+            "username": "captian america",
+            "password": "scrypt:32768:8:1$TKeCACKEXhG8VAbl$5dc8dcfc39a4b2001d0a26cb8ee6b5678e09ead8163a3c6ac6b08f6843255ea6720432b3d0fe087bf5bedbb1f59ee457919f68cacb91d56f4192f1c00d6d5f24",
+            "created_at": "2026-12-14T10:35:55.278948",
+            "avatar": "\ud83e\uddb9\u200d\u2642\ufe0f"
+        }
+    ]
+}

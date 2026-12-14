@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Active Rooms{% endblock %}
+
+{% block styles %}
+<style>
+    .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .room-card {
+        background: rgba(20, 20, 40, 0.7);
+        backdrop-filter: blur(6px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid rgba(226, 54, 54, 0.4);
+        transition: transform 0.2s;
+    }
+
+    .room-card:hover {
+        transform: translateY(-4px);
+        border-color: #e23636;
+    }
+
+    .room-code {
+        font-family: monospace;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #e23636;
+        letter-spacing: 2px;
+    }
+
+    .room-movie {
+        margin: 1rem 0;
+        padding: 0.5rem;
+        background: rgba(0,0,0,0.5);
+        border-radius: 10px;
+        word-break: break-all;
+    }
+
+    .room-stats {
+        display: flex;
+        gap: 1rem;
+        margin: 1rem 0;
+        font-size: 0.9rem;
+    }
+
+    .join-room-btn {
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1><i class="fas fa-users"></i> Active Watch Parties</h1>
+
+{% if rooms %}
+<div class="rooms-grid">
+    {% for room in rooms %}
+    <div class="room-card">
+        <div class="room-code">
+            <i class="fas fa-hashtag"></i> {{ room.code }}
+        </div>
+        <div class="room-movie">
+            <i class="fas fa-film"></i> {{ room.movie }}
+        </div>
+        <div class="room-stats">
+            <span><i class="fas fa-user"></i> {{ room.users_count }} watching</span>
+            <span><i class="fas fa-calendar"></i> Created by {{ room.created_by }}</span>
+        </div>
+        <form method="POST" action="{{ url_for('join_room_route') }}">
+            <input type="hidden" name="room_code" value="{{ room.code }}">
+            <button type="submit" class="btn btn-primary join-room-btn">
+                <i class="fas fa-sign-in-alt"></i> Join Party
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align: center; padding: 3rem;">
+    <i class="fas fa-door-closed" style="font-size: 4rem; opacity: 0.5;"></i>
+    <p style="margin-top: 1rem;">No active rooms. Create one from the Movie Vault!</p>
+    <a href="{{ url_for('movies') }}" class="btn btn-primary" style="margin-top: 1rem;">
+        <i class="fas fa-film"></i> Go to Vault
+    </a>
+</div>
+{% endif %}
+{% endblock %}
